@@ -45,7 +45,7 @@ function generateWavHeader(dataSize: number, sampleRate: number, numChannels: nu
 // Generate a simple ambient drone
 function generateAmbientDrone(
   duration: number,
-  sampleRate = 44100,
+  sampleRate = 22050,
   baseFreq = 110
 ): Buffer {
   const numSamples = Math.floor(duration * sampleRate);
@@ -78,7 +78,7 @@ function generateAmbientDrone(
 // Generate ambient pad with different characteristics
 function generateAmbientPad(
   duration: number,
-  sampleRate = 44100,
+  sampleRate = 22050,
   baseFreq = 220,
   variation = 0
 ): Buffer {
@@ -153,8 +153,8 @@ function generateSimpleAudioFiles(): void {
     { name: 'ambient-3', baseFreq: 174.61, type: 'pad', variation: 1 },
   ];
   
-  const duration = 60; // 60 seconds
-  const sampleRate = 44100;
+  const duration = 30; // 30 seconds (shorter for smaller file size)
+  const sampleRate = 22050; // Lower sample rate for smaller file size
   
   tracks.forEach(track => {
     console.log(`  🎵 Generating ${track.name}...`);
