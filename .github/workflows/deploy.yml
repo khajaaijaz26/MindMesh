@@ -1,0 +1,99 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - copilot/create-block-puzzle-game
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate assets
+        run: npm run generate-assets
+
+      - name: Generate music
+        run: npm run generate-music
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+
+      - name: Get deployment URL
+        id: deployment
+        run: |
+          echo "url=https://${{ github.repository_owner }}.github.io/MindMesh/" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        if: github.ref == 'refs/heads/main'
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v0.1.0-${{ github.run_number }}
+          release_name: Release v0.1.0-${{ github.run_number }}
+          body: |
+            # MindMesh Block Puzzle v0.1.0
+            
+            🎮 **Play the game**: ${{ steps.deployment.outputs.url }}
+            
+            ## Features
+            - Complete block puzzle game with 10x10 grid
+            - 3 procedurally generated ambient music tracks
+            - Full audio controls with persistent settings
+            - Mobile-responsive design
+            - Tutorial for new players
+            - High score tracking
+            
+            ## Music Credits
+            All music is procedurally generated and licensed under MIT.
+            See [CREDITS.md](https://github.com/${{ github.repository }}/blob/main/CREDITS.md) for details.
+            
+            ## Technical Details
+            - Built with Phaser 3 and TypeScript
+            - Automated testing and deployment
+            - Optimized for web and mobile browsers
+          draft: false
+          prerelease: false
+
+      - name: Comment on PR with deployment URL
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '🚀 Deployed to GitHub Pages: ${{ steps.deployment.outputs.url }}'
+            })
