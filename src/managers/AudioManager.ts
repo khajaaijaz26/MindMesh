@@ -15,9 +15,9 @@ export class AudioManager {
 
   // Available music tracks
   private readonly musicTracks = [
-    { key: 'ambient1', name: 'Ambient Drone 1' },
-    { key: 'ambient2', name: 'Ambient Drone 2' },
-    { key: 'ambient3', name: 'Ambient Drone 3' },
+    { key: 'ambient-1', name: 'Ambient Drone 1' },
+    { key: 'ambient-2', name: 'Ambient Drone 2' },
+    { key: 'ambient-3', name: 'Ambient Drone 3' },
   ];
 
   constructor(scene: Phaser.Scene) {

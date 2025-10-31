@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { Board } from '../src/entities/Board';
 import { Shape } from '../src/entities/Shape';
 import { CONFIG } from '../src/utils/Config';
